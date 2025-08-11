@@ -26,7 +26,7 @@ declare const nonInteger: Integer<1.5>;
 declare const infinityInteger: Integer<PositiveInfinity | NegativeInfinity>;
 
 expectType<1>(integer);
-expectType<never>(integerMixed); // This may be undesired behavior
+expectType<1>(integerMixed);
 expectType<never>(nonInteger);
 expectType<never>(infinityInteger);
 

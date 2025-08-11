@@ -45,7 +45,7 @@ declare function setScore<T extends number>(length: Finite<T>): void;
 
 @category Numeric
 */
-export type Finite<T extends number> = T extends PositiveInfinity | NegativeInfinity ? never : T;
+export type Finite<T extends Numeric> = T extends PositiveInfinity | NegativeInfinity ? never : T;
 
 /**
 A `number` that is an integer.
@@ -65,9 +65,13 @@ declare function setYear<T extends number>(length: Integer<T>): void;
 
 @category Numeric
 */
-// `${bigint}` is a type that matches a valid bigint literal without the `n` (ex. 1, 0b1, 0o1, 0x1)
-// Because T is a number and not a string we can effectively use this to filter out any numbers containing decimal points
-export type Integer<T extends number> = `${T}` extends `${bigint}` ? T : never;
+export type Integer<T extends Numeric> = T extends bigint
+	? T
+	: `${T}` extends `${string}.${string}`
+		? never
+		: T extends Finite<T>
+			? T
+			: never;
 
 /**
 A `number` that is not an integer.
@@ -86,7 +90,7 @@ declare function setPercentage<T extends number>(length: Float<T>): void;
 
 @category Numeric
 */
-export type Float<T extends number> = T extends Integer<T> ? never : T;
+export type Float<T extends Numeric> = T extends Integer<T> ? never : T;
 
 /**
 A negative (`-∞ < x < 0`) `number` that is not an integer.
@@ -99,7 +103,7 @@ Use-case: Validating and documenting parameters.
 
 @category Numeric
 */
-export type NegativeFloat<T extends number> = Negative<Float<T>>;
+export type NegativeFloat<T extends Numeric> = Negative<Float<T>>;
 
 /**
 A negative `number`/`bigint` (`-∞ < x < 0`)
@@ -126,7 +130,7 @@ Use-case: Validating and documenting parameters.
 
 @category Numeric
 */
-export type NegativeInteger<T extends number> = Negative<Integer<T>>;
+export type NegativeInteger<T extends Numeric> = Negative<Integer<T>>;
 
 /**
 A non-negative `number`/`bigint` (`0 <= x < ∞`).
@@ -167,4 +171,4 @@ declare function setLength<T extends number>(length: NonNegativeInteger<T>): voi
 
 @category Numeric
 */
-export type NonNegativeInteger<T extends number> = NonNegative<Integer<T>>;
+export type NonNegativeInteger<T extends Numeric> = NonNegative<Integer<T>>;
